@@ -41,8 +41,16 @@ APP = core.APPDIR / "app.pyw"
 SETTINGS = core.APPDIR / "settings.pyw"
 ICON_APP = core.ASSETS / "app.ico"
 
-# 右键菜单文字固定中英双语：不管界面语言怎么设，系统菜单里都能一眼认出来
-MENU_LABEL = "放入工作目录 / Put to Work"
+
+def _menu_label():
+    """右键菜单文字跟随语言设置：中文界面就纯中文，英文界面就纯英文。
+
+    不要在这里写死双语 —— 用户选了中文，菜单里蹦出 "xxx / Put to Work"
+    就是没汉化干净。
+    """
+    cfg = core.load_config()
+    i18n.set_lang(i18n.resolve(cfg.get("lang", "auto")))
+    return t("app.title")
 
 
 def _pyw():
@@ -99,7 +107,7 @@ def install(verbose=True):
     _rm_tree(H, KEY)
 
     _mk(H, KEY, {
-        "MUIVerb": MENU_LABEL,
+        "MUIVerb": _menu_label(),
         "Icon": str(ICON_APP),
         "MultiSelectModel": "Player",
     })

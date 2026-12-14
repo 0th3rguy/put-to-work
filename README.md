@@ -32,7 +32,7 @@ folder by typing two or three characters, and it remembers what you use.
 | **Drill down with the mouse** | Click a row = move here. Click the `›` at the right = go deeper. / 点行身移入，点行尾 `›` 进下一层。 |
 | **Move into the root itself** | A pinned first row puts files straight into the working folder, no subfolder. / 首行「放到根目录」。 |
 | **One-click undo** | Every move is logged; undo restores exactly, never overwrites. / 每次移动都有流水，可一键撤回，绝不覆盖同名文件。 |
-| **Bilingual UI, switchable** | 中文 / English / follow system. / 中英双语，可设置，可跟随系统。 |
+| **Bilingual UI, switchable** | 中文 / English / follow system — menu text changes too. / 中英双语可设，右键菜单文字也跟着变。 |
 | **Custom root** | Point it at any folder — not hard-coded. / 工作目录根可任意指定。 |
 | **Single instance** | Multi-select does not spawn five windows. / 多选不会蹦出好几个窗口。 |
 | **Local only** | No network, no background service, no telemetry. / 全本地，无网络，无后台常驻。 |
@@ -50,7 +50,7 @@ pip install -r requirements.txt
 python install_menu.py          # registers the right-click entry (HKCU only)
 ```
 
-Then right-click any file → **放入工作目录 / Put to Work**.
+Then right-click any file → **Put to Work**. The menu text follows your UI language.
 
 No admin rights needed — everything is written to `HKCU` only.
 不需要管理员权限，只写 `HKCU`。
@@ -66,7 +66,7 @@ python install_menu.py --remove
 ## Usage / 用法
 
 1. Select files or folders in Explorer (multi-select works).
-2. Right-click → **放入工作目录 / Put to Work**.
+2. Right-click → **Put to Work**.
 3. Type two or three characters → **Enter**.
 
 In the list, each row has **two click zones**:
@@ -102,7 +102,7 @@ python settings.pyw
 
 | Setting | Meaning |
 |---|---|
-| **Language / 语言** | `中文` / `English` / follow system |
+| **Language** | `中文` / `English` / follow system. Applies to the UI *and* the right-click menu. |
 | **Working folder root** | Any folder you like |
 | **Show on first screen** | How many favourite folders to list when the search box is empty |
 | **Click a favourite folder to move immediately** | Off by default (safer — pre-selects instead of moving) |

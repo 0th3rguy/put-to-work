@@ -288,7 +288,7 @@ class Settings(QWidget):
         super().mouseReleaseEvent(evt)
 
     def _on_lang_changed(self, _i):
-        """切换语言：存盘 + 立刻重建面板，让界面当场变过来。"""
+        """切换语言：存盘 + 立刻重建面板 + 重装右键菜单（菜单文字也要跟着变）。"""
         code = self.cb_lang.currentData()
         self.cfg = self._collect()
         core.save_config(self.cfg)
@@ -296,6 +296,8 @@ class Settings(QWidget):
         pos = self.pos()
         self._rebuild()
         self.move(pos)
+        # 右键菜单项的文字是写进注册表的，必须重装才会跟着语言变
+        self._reinstall(silent=True)
         self.status.setText(t("set.saved"))
         self.status.setStyleSheet("color:#12915a;")
 

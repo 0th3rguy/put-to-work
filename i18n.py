@@ -21,7 +21,7 @@ STRINGS = {
         "lang.zh": "中文",
         "lang.en": "English",
         "lang.auto": "跟随系统",
-        "lang.label": "语言 / Language",
+        "lang.label": "界面语言",
 
         # ---- 顶部按钮
         "btn.undo": "撤销上一次",
@@ -83,7 +83,7 @@ STRINGS = {
         "msg.create_fail": "创建失败",
 
         # ---- 命令行
-        "cli.undo.none": "还没有任何移动记录（moves.jsonl 为空）。",
+        "cli.undo.none": "还没有任何移动记录（移动流水文件为空）。",
         "cli.undo.list_head": "最近的移动操作（0 = 最近一次）：\n",
         "cli.undo.pick": "撤销哪一条（编号，直接回车取消）: ",
         "cli.undo.cancelled": "已取消。",
@@ -106,12 +106,12 @@ STRINGS = {
         "cli.menu.root": "  根目录：{root}",
         "cli.menu.usage": "  用法：选中文件/文件夹 → 右键 → 「放入工作目录」",
         "cli.menu.removed": "已卸载右键菜单。",
-        "cli.menu.found": "Shell COM 检测：FOUND",
-        "cli.menu.missing": "Shell COM 检测：MISSING",
-        "cli.menu.missing_hint": "  → 需要重启 explorer，或检查是否被安全软件拦截",
+        "cli.menu.found": "菜单检测：已在右键菜单中找到",
+        "cli.menu.missing": "菜单检测：右键菜单里没有找到",
+        "cli.menu.missing_hint": "  → 需要重启资源管理器，或检查是否被安全软件拦截",
         "cli.menu.not_installed": "✗ 未安装",
-        "cli.menu.ok": "✓ 菜单项存在：{key}",
-        "cli.menu.cmd_missing": "    command = (缺失，点了不会动)",
+        "cli.menu.ok": "✓ 菜单项已存在：{key}",
+        "cli.menu.cmd_missing": "    命令 = （缺失，点了不会有反应）",
         "cli.menu.unset": "(未设置)",
     },
 
@@ -122,7 +122,7 @@ STRINGS = {
         "lang.zh": "中文",
         "lang.en": "English",
         "lang.auto": "Follow system",
-        "lang.label": "Language / 语言",
+        "lang.label": "Language",
 
         "btn.undo": "Undo",
         "btn.settings": "Settings",

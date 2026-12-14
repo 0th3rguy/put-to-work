@@ -51,7 +51,7 @@ pip install -r requirements.txt
 python install_menu.py
 ```
 
-Then right-click any file → **放入工作目录 / Put to Work**.
+Then right-click any file → **Put to Work** (the menu text follows your UI language).
 
 No administrator rights required — everything is written under `HKCU`.
 
@@ -66,7 +66,7 @@ python install_menu.py --remove
 ## Usage
 
 1. Select files or folders in Explorer (multi-select works).
-2. Right-click → **放入工作目录 / Put to Work**.
+2. Right-click → **Put to Work**.
 3. Type two or three characters → **Enter**.
 
 Each row in the list has **two click zones**:
