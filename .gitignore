@@ -1,0 +1,33 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+build/
+dist/
+*.egg-info/
+.venv/
+venv/
+env/
+
+# ---- this app's local state (never commit) ----
+config.json
+moves.jsonl
+usage.json
+inbox.clip
+*.jsonl
+目录地图.md
+folder-map.md
+
+# ---- generated, but small enough to keep? assets are committed on purpose ----
+# assets/app.ico and assets/app.png ARE committed (needed by install_menu.py)
+# Regenerate with: python make_icon.py
+
+# ---- editors / OS ----
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini

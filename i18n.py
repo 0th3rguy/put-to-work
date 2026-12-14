@@ -1,0 +1,288 @@
+# -*- coding: utf-8 -*-
+"""i18n.py — 中英双语 / bilingual strings.
+
+用法：
+    from i18n import t, set_lang, lang
+    set_lang("en")          # "zh" | "en"
+    t("app.title")
+
+语言来源优先级：config.json 里的 "lang"（"auto" 时自动判断系统语言）。
+"""
+import locale
+
+_CUR = "zh"
+
+STRINGS = {
+    "zh": {
+        # ---- app 通用
+        "app.name": "放入工作目录",
+        "app.title": "放入工作目录",
+        "lang.name": "中文",
+        "lang.zh": "中文",
+        "lang.en": "English",
+        "lang.auto": "跟随系统",
+        "lang.label": "语言 / Language",
+
+        # ---- 顶部按钮
+        "btn.undo": "撤销上一次",
+        "btn.settings": "设置",
+        "btn.open": "打开",
+        "btn.move_here": "移动到这里",
+        "btn.close": "关闭",
+
+        # ---- 搜索与提示
+        "search.placeholder": "搜索目录    中文 / 拼音首字母 / 全拼",
+        "hint.search_all": "在全部目录搜索   ·   ↵ 移入   ·   Ctrl+↵ 打开   ·   Esc 取消",
+        "hint.search_scope": "在当前目录内搜索   ·   ↵ 移入   ·   Ctrl+↵ 打开   ·   Esc 取消",
+        "hint.browse_root": "点行身＝移入这里   ·   点行尾 › 进下一层   ·   打几个字搜全部目录",
+        "hint.browse_sub": "点行身＝移入这里   ·   点行尾 › 进下一层   ·   点上方路径可返回",
+
+        # ---- 列表
+        "entry.root": "放到 {path}（根目录）",
+        "crumb.up": "⤴ 回到最上层",
+        "tag.guessed": "按文件名猜到「{hit}」",
+        "uses": "{n} 次",
+        "count.files": "{n} 个文件 · {size}",
+        "count.pick": "选目录",
+        "target.none": "没有匹配目录 —— 按 Ctrl+N 新建一个",
+        "target.root_note": "   （直接放进根目录，不建子文件夹）",
+
+        # ---- 提示条
+        "toast.no_files": "这是用来选目录的 —— 请先在资源管理器选中文件",
+        "toast.moved": "✓  已放入「{name}」 · {n} 个文件",
+        "toast.partial": "{ok} 个成功，{bad} 个失败 — {msg}",
+        "toast.settings_fail": "打不开设置：{err}",
+        "toast.no_undo": "还没有可以撤销的操作",
+        "toast.undone": "✓  已撤回 {n} 个文件  ←  {name}",
+        "toast.undo_fail": "撤回失败：{err}",
+        "toast.mkdir_fail": "新建失败：{err}",
+        "toast.no_root": "还没有设置工作目录 —— 先选一个吧",
+
+        # ---- 对话框
+        "dlg.newfolder.title": "新建目录",
+        "dlg.newfolder.prompt": "在 {parent} 下新建：",
+
+        # ---- 设置面板
+        "set.title": "设置",
+        "set.root": "工作目录根",
+        "set.browse": "浏览…",
+        "set.root_hint": "所有文件都会被归到这里下面的子目录。改完点「保存并应用」。",
+        "set.menu": "右键菜单",
+        "set.menu_count": "首屏列出常用目录",
+        "set.menu_count_suffix": "个（按使用频率排）",
+        "set.quick": "点常用目录时直接移入，不再弹窗确认",
+        "set.quick_hint": "关掉更安全：会在窗口里预选好该目录，看一眼再回车。",
+        "set.reinstall": "重装右键菜单",
+        "set.save": "保存并应用",
+        "set.saved": "✓ 已保存并应用",
+        "set.installed": "✓ 右键菜单已重装",
+        "set.install_fail": "右键菜单安装失败：{err}",
+        "set.lang_hint": "切换后立即生效，会记住你的选择。",
+        "msg.not_exist_title": "目录不存在",
+        "msg.not_exist_text": "{path}\n\n不存在，现在创建吗？",
+        "msg.create_fail": "创建失败",
+
+        # ---- 命令行
+        "cli.undo.none": "还没有任何移动记录（moves.jsonl 为空）。",
+        "cli.undo.list_head": "最近的移动操作（0 = 最近一次）：\n",
+        "cli.undo.pick": "撤销哪一条（编号，直接回车取消）: ",
+        "cli.undo.cancelled": "已取消。",
+        "cli.undo.bad_number": "请输入编号数字。",
+        "cli.undo.no_such": "编号 {i} 不存在",
+        "cli.undo.doing": "撤销 {t}  →  {dir}",
+        "cli.undo.done": "完成：{ok} 成功 / {bad} 失败\n",
+        "cli.undo.summary": "共 {n} 条移动记录，{ops} 次操作。",
+        "cli.undo.more": " 等 {n} 个",
+        "cli.map.head": "# {root} 目录地图",
+        "cli.map.generated": "生成时间：{time}　一级目录 {n} 个",
+        "cli.map.sorted": "按最近改动排序 —— 越靠前越是现在在用的。",
+        "cli.map.th": "| 目录 | 文件数 | 大小 | 最近改动 |",
+        "cli.map.howto": "## 怎么用",
+        "cli.map.step1": "1. 不确定该放哪，先在这里按名字扫一眼。",
+        "cli.map.step2": "2. 选中文件 → 右键 → 「放入工作目录」 → 打两个词 → 回车。",
+        "cli.map.step3": "3. 放错了：窗口右上角「撤销上一次」，或 `python undo.py --last`。",
+        "cli.map.ok": "写好 {path}（{n} 个目录，{sec}s）",
+        "cli.menu.installed": "已安装 {key}",
+        "cli.menu.root": "  根目录：{root}",
+        "cli.menu.usage": "  用法：选中文件/文件夹 → 右键 → 「放入工作目录」",
+        "cli.menu.removed": "已卸载右键菜单。",
+        "cli.menu.found": "Shell COM 检测：FOUND",
+        "cli.menu.missing": "Shell COM 检测：MISSING",
+        "cli.menu.missing_hint": "  → 需要重启 explorer，或检查是否被安全软件拦截",
+        "cli.menu.not_installed": "✗ 未安装",
+        "cli.menu.ok": "✓ 菜单项存在：{key}",
+        "cli.menu.cmd_missing": "    command = (缺失，点了不会动)",
+        "cli.menu.unset": "(未设置)",
+    },
+
+    "en": {
+        "app.name": "Put to Work",
+        "app.title": "Put to Work",
+        "lang.name": "English",
+        "lang.zh": "中文",
+        "lang.en": "English",
+        "lang.auto": "Follow system",
+        "lang.label": "Language / 语言",
+
+        "btn.undo": "Undo",
+        "btn.settings": "Settings",
+        "btn.open": "Open",
+        "btn.move_here": "Move here",
+        "btn.close": "Close",
+
+        "search.placeholder": "Search folders    name / pinyin initials / full pinyin",
+        "hint.search_all": "Searching all folders   ·   ↵ move   ·   Ctrl+↵ open   ·   Esc cancel",
+        "hint.search_scope": "Searching this folder only   ·   ↵ move   ·   Ctrl+↵ open   ·   Esc cancel",
+        "hint.browse_root": "Click a row = move here   ·   click › = go deeper   ·   type to search all",
+        "hint.browse_sub": "Click a row = move here   ·   click › = go deeper   ·   click the path above to go back",
+
+        "entry.root": "Move into {path} (root)",
+        "crumb.up": "⤴ Back to top",
+        "tag.guessed": "Guessed from filename: \"{hit}\"",
+        "uses": "{n}×",
+        "count.files": "{n} file(s) · {size}",
+        "count.pick": "Pick a folder",
+        "target.none": "No matching folder — press Ctrl+N to create one",
+        "target.root_note": "   (straight into the root, no subfolder)",
+
+        "toast.no_files": "This only picks a folder — select files in Explorer first",
+        "toast.moved": "✓  Moved into \"{name}\" · {n} file(s)",
+        "toast.partial": "{ok} moved, {bad} failed — {msg}",
+        "toast.settings_fail": "Cannot open settings: {err}",
+        "toast.no_undo": "Nothing to undo yet",
+        "toast.undone": "✓  Restored {n} file(s)  ←  {name}",
+        "toast.undo_fail": "Undo failed: {err}",
+        "toast.mkdir_fail": "Cannot create folder: {err}",
+        "toast.no_root": "No working folder set yet — pick one first",
+
+        "dlg.newfolder.title": "New folder",
+        "dlg.newfolder.prompt": "Create inside {parent}:",
+
+        "set.title": "Settings",
+        "set.root": "Working folder root",
+        "set.browse": "Browse…",
+        "set.root_hint": "Everything gets filed into subfolders under this path. Click \"Save & apply\" when done.",
+        "set.menu": "Context menu",
+        "set.menu_count": "Show on first screen",
+        "set.menu_count_suffix": "favourite folders (sorted by usage)",
+        "set.quick": "Click a favourite folder to move immediately, no confirmation",
+        "set.quick_hint": "Off is safer: the window opens with that folder pre-selected, press Enter to confirm.",
+        "set.reinstall": "Reinstall menu",
+        "set.save": "Save & apply",
+        "set.saved": "✓ Saved and applied",
+        "set.installed": "✓ Context menu reinstalled",
+        "set.install_fail": "Context menu install failed: {err}",
+        "set.lang_hint": "Applies immediately and is remembered.",
+        "msg.not_exist_title": "Folder does not exist",
+        "msg.not_exist_text": "{path}\n\nDoes not exist. Create it now?",
+        "msg.create_fail": "Create failed",
+
+        "cli.undo.none": "No moves recorded yet (moves.jsonl is empty).",
+        "cli.undo.list_head": "Recent moves (0 = most recent):\n",
+        "cli.undo.pick": "Undo which one (number, Enter to cancel): ",
+        "cli.undo.cancelled": "Cancelled.",
+        "cli.undo.bad_number": "Please enter a number.",
+        "cli.undo.no_such": "No entry #{i}",
+        "cli.undo.doing": "Undo {t}  →  {dir}",
+        "cli.undo.done": "Done: {ok} ok / {bad} failed\n",
+        "cli.undo.summary": "{n} move records, {ops} operations.",
+        "cli.undo.more": " and {n} more",
+        "cli.map.head": "# Folder map of {root}",
+        "cli.map.generated": "Generated {time} — {n} top-level folders",
+        "cli.map.sorted": "Sorted by last modified — the ones you actually use are on top.",
+        "cli.map.th": "| Folder | Files | Size | Last modified |",
+        "cli.map.howto": "## How to use",
+        "cli.map.step1": "1. Not sure where something goes? Scan this list first.",
+        "cli.map.step2": "2. Select files → right-click → \"Put to Work\" → type two words → Enter.",
+        "cli.map.step3": "3. Wrong place? Top-right \"Undo\", or `python undo.py --last`.",
+        "cli.map.ok": "Wrote {path} ({n} folders, {sec}s)",
+        "cli.menu.installed": "Installed {key}",
+        "cli.menu.root": "  Root: {root}",
+        "cli.menu.usage": "  Usage: select file(s)/folder → right-click → \"Put to Work\"",
+        "cli.menu.removed": "Context menu removed.",
+        "cli.menu.found": "Shell COM check: FOUND",
+        "cli.menu.missing": "Shell COM check: MISSING",
+        "cli.menu.missing_hint": "  → restart explorer, or check whether security software blocks it",
+        "cli.menu.not_installed": "✗ Not installed",
+        "cli.menu.ok": "✓ Menu entry present: {key}",
+        "cli.menu.cmd_missing": "    command = (missing — clicking does nothing)",
+        "cli.menu.unset": "(not set)",
+    },
+}
+
+
+def system_lang():
+    """猜系统语言，返回 "zh" 或 "en"。
+
+    判断顺序（任一命中即中文）：
+      1. Windows 显示语言是中文（简体 0x0804 / 繁体 0x0404 / 0x0C04）
+      2. ANSI 代码页是 936(GBK) 或 950(Big5) —— 也就是区域设置在中国
+      3. locale 以 zh 开头
+
+    第 2 条存在的理由：这台机器 Windows 显示语言装了英文(en-US)，
+    但区域/代码页是 cp936，目录名全中文。只看 UI 语言会误判成英文。
+    """
+    try:
+        import ctypes
+        langid = ctypes.windll.kernel32.GetUserDefaultUILanguage()
+        primary = langid & 0x3FF
+        if primary == 0x04:                 # LANG_CHINESE
+            return "zh"
+        cp = ctypes.windll.kernel32.GetACP()
+        if cp in (936, 950, 54936):         # GBK / Big5 / GB18030
+            return "zh"
+    except Exception:
+        pass
+    try:
+        import locale as _loc
+        name = ""
+        try:
+            name = (_loc.getlocale()[0] or "")
+        except Exception:
+            pass
+        if not name:
+            name = (_loc.getdefaultlocale()[0] or "")
+        if name.lower().startswith("zh"):
+            return "zh"
+    except Exception:
+        pass
+    return "en"
+
+
+def resolve(pref):
+    """把配置里的 lang 值解析成实际语言。"""
+    if pref in ("zh", "en"):
+        return pref
+    return system_lang()
+
+
+def set_lang(code):
+    global _CUR
+    _CUR = "en" if code == "en" else "zh"
+    return _CUR
+
+
+def lang():
+    return _CUR
+
+
+def t(_key, **kw):
+    """取当前语言的文案；缺键退回中文，再退回 key 本身。
+
+    第一个参数刻意命名为 _key：文案里会有 {key} 这类占位符，
+    调用 t("x", key=...) 时不能和形参撞名。
+    """
+    table = STRINGS.get(_CUR) or STRINGS["zh"]
+    s = table.get(_key)
+    if s is None:
+        s = STRINGS["zh"].get(_key, _key)
+    if kw:
+        try:
+            return s.format(**kw)
+        except (KeyError, IndexError):
+            return s
+    return s
+
+
+def font_family():
+    return "Segoe UI" if _CUR == "en" else "Microsoft YaHei UI"
