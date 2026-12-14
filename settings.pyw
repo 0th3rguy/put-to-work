@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+﻿# -*- coding: utf-8 -*-
 """settings.pyw — 「放入工作目录」设置面板 / Settings: root folder, menu, language."""
 import os
 import sys
@@ -127,7 +127,7 @@ class Settings(QWidget):
         self.sp_count.setRange(0, 25)
         self.sp_count.setValue(int(self.cfg.get("menu_count", 8)))
         self.sp_count.setFixedHeight(32)
-        self.sp_count.setFixedWidth(76)
+        self.sp_count.setMinimumWidth(104)
         self.sp_count.setFont(font(12))
         self.sp_count.setStyleSheet(self._input_qss())
         row2.addWidget(self.sp_count)

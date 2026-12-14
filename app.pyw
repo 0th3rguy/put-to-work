@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """app.pyw — 「放入工作目录」主界面（Qt 6 / PySide6）。
 
 用法
@@ -22,7 +22,7 @@ from PySide6.QtGui import (  # noqa: E402
 from PySide6.QtNetwork import QLocalServer, QLocalSocket  # noqa: E402
 from PySide6.QtWidgets import (  # noqa: E402
     QAbstractItemView, QApplication, QHBoxLayout, QLabel, QLineEdit, QListView,
-    QPushButton, QStyle, QStyledItemDelegate, QVBoxLayout, QWidget,
+    QPushButton, QSizePolicy, QStyle, QStyledItemDelegate, QVBoxLayout, QWidget,
 )
 
 import core  # noqa: E402
@@ -118,12 +118,13 @@ class DirDelegate(QStyledItemDelegate):
                                icon_col))
 
         x = r.left() + 48
-        right_pad = 16
-        if e.get("kids"):
-            right_pad += self.CHEV_W
-        if e.get("use"):
-            right_pad += 52
-        avail = r.width() - 48 - right_pad
+        # 右侧装饰占位：箭头 + 使用次数。次数可能到 4 位数，所以宽度按
+        # 实际文字量算，而不是写死 52。
+        chev_w = self.CHEV_W + 6 if e.get("kids") else 0
+        cnt_txt = t("uses", n=e["use"]) if e.get("use") else ""
+        f3 = fnt(10, QFont.Weight.DemiBold)
+        cnt_w = (QFontMetrics(f3).horizontalAdvance(cnt_txt) + 10) if cnt_txt else 0
+        avail = max(60, r.width() - 48 - 16 - chev_w - cnt_w)
 
         # 名称
         f1 = fnt(14, QFont.Weight.DemiBold)
@@ -145,14 +146,13 @@ class DirDelegate(QStyledItemDelegate):
         p.drawText(QRectF(x, r.top() + 29, avail, 16),
                    int(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter), sub)
 
-        if e.get("use"):
-            f3 = fnt(10, QFont.Weight.DemiBold)
+        if cnt_txt:
             p.setFont(f3)
             p.setPen(QPen(QColor("#dcE7ff") if sel else QColor(FAINT)))
-            off = self.CHEV_W + 6 if e.get("kids") else 4
-            p.drawText(QRectF(r.right() - off - 46, r.top(), 42, r.height()),
+            p.drawText(QRectF(r.right() - chev_w - cnt_w, r.top(),
+                              cnt_w, r.height()),
                        int(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter),
-                       t("uses", n=e["use"]))
+                       cnt_txt)
 
         # 行尾「›」—— 有下级才画，鼠标点这里进去（悬停整行即高亮，够用）
         if e.get("kids"):
@@ -369,15 +369,41 @@ class Window(QWidget):
         row.setSpacing(6)
         self.tag_guess = Tag("", OK, "#e7f6ee")
         self.tag_guess.hide()
-        row.addWidget(self.tag_guess)
+        # 猜测标签里的名字可能很长（英文目录名尤甚）。文字在 _elide_guess
+        # 里先按 300px 省略，sizeHint 就不会顶宽窗口；Maximum 只是保险。
+        self.tag_guess.setSizePolicy(QSizePolicy.Policy.Preferred,
+                                     QSizePolicy.Policy.Preferred)
+        self.tag_guess.setMaximumWidth(340)
+        row.addWidget(self.tag_guess, 0)
 
         self.hint = QLabel("")
         self.hint.setFont(fnt(11))
         self.hint.setStyleSheet(f"color:{SUBTLE};")
-        row.addWidget(self.hint)
-        row.addStretch(1)
+        self.hint.setSizePolicy(QSizePolicy.Policy.Ignored,
+                                QSizePolicy.Policy.Preferred)
+        self.hint.setMinimumWidth(120)
+        row.addWidget(self.hint, 1)
         s.addLayout(row)
         return w
+
+    def _set_guess(self, hit):
+        """显示「按文件名猜到 …」，过长时省略，不撑宽窗口。"""
+        self._guess_hit = hit
+        self.tag_guess.show()
+        self._elide_guess()
+
+    def _elide_guess(self):
+        hit = getattr(self, "_guess_hit", "")
+        if not hit:
+            return
+        fm = QFontMetrics(self.tag_guess.font())
+        avail = 300
+        self.tag_guess.setText(fm.elidedText(
+            t("tag.guessed", hit=hit), Qt.TextElideMode.ElideRight, avail))
+        self.tag_guess.setToolTip(t("tag.guessed", hit=hit))
+        # 标签出现时把提示行换成短版，否则两者并排会挤出边界
+        if hasattr(self, "hint") and not self.edit.text().strip():
+            self.hint.setText(t("hint.short"))
 
     def _list_area(self):
         self.model = DirModel()
@@ -426,6 +452,13 @@ class Window(QWidget):
         self.target.setStyleSheet(f"color:{SUBTLE};")
         self.target.setTextInteractionFlags(
             Qt.TextInteractionFlag.TextSelectableByMouse)
+        # 关键：不让长路径把窗口最小宽度顶大。Ignored 表示布局忽略它的
+        # sizeHint，由我们自己按可用宽度省略中间部分（Windows 深路径很容易
+        # 把 660px 的窗口撑到 850+）。
+        self.target.setSizePolicy(QSizePolicy.Policy.Ignored,
+                                  QSizePolicy.Policy.Preferred)
+        self.target.setMinimumWidth(80)
+        self._target_full = ""
         f.addWidget(self.target, 1)
 
         self.btn_open = QPushButton(t("btn.open"))
@@ -492,10 +525,13 @@ class Window(QWidget):
         if self.model.rowCount():
             self.view.setCurrentIndex(self.model.index(0))
 
-        # 提示语
+        # 提示语。猜中标签显示时用短版，否则两者并排会挤到换行。
+        guessed = self.tag_guess.isVisible()
         if q:
             self.hint.setText(t("hint.search_scope") if self.scope
                               else t("hint.search_all"))
+        elif guessed:
+            self.hint.setText(t("hint.short"))
         elif self.scope:
             self.hint.setText(t("hint.browse_sub"))
         else:
@@ -504,22 +540,17 @@ class Window(QWidget):
         self._update_footer()
 
     def _root_entry(self):
-        """根目录本身的伪条目，用来把文件直接放进 D:\\Work。"""
+        """根目录本身的伪条目，用来把文件直接放进工作目录根本身。"""
         base = self.idx.base
-        return {"abs": str(base), "rel": "", "name": t("entry.root", path=base),
+        return {"abs": str(base), "rel": "", "name": t("entry.root"),
                 "depth": 0, "use": 0, "kids": True, "is_root": True}
 
     def _build_crumbs(self):
-        """面包屑：root > sub > sub...；每段可单独点。"""
-        lay = self._crumb_layout
-        while lay.count():
-            it = lay.takeAt(0)
-            w = it.widget()
-            if w:
-                w.deleteLater()
-            else:
-                del it
+        """面包屑：root > sub > sub...；每段可单独点。
 
+        段数多或名字长时不能把窗口撑宽 —— 所以先算出该显示哪几段
+        （中间省略成 …），再按可用宽度决定是否进一步省略文字。
+        """
         base = self.idx.base
         segs = [(None, str(base))]
         if self.scope:
@@ -527,18 +558,87 @@ class Window(QWidget):
             for part in self.scope.split(os.sep):
                 acc = part if not acc else acc + os.sep + part
                 segs.append((acc, part))
+        self._crumb_segs = segs
+        self._render_crumbs()
+        QTimer.singleShot(0, self._render_crumbs)
 
-        for i, (rel, label) in enumerate(segs):
-            if i:
-                sep = QLabel("›")
-                sep.setFont(fnt(11))
-                sep.setStyleSheet(f"color:{FAINT};")
-                lay.addWidget(sep)
-            last = i == len(segs) - 1
-            b = QPushButton(label)
+    def _render_crumbs(self):
+        """按当前宽度重排面包屑：放不下就把中间几层收进一个 … 里。"""
+        lay = self._crumb_layout
+        while lay.count():
+            it = lay.takeAt(0)
+            w = it.widget()
+            if w:
+                # 必须立刻摘除并隐藏：deleteLater() 是延迟销毁，如果只调它，
+                # 本方法在同一次事件循环里被调用两次（构建时 + 下一轮布局）
+                # 时，旧控件仍然可见，会和新控件叠在一起。
+                w.hide()
+                w.setParent(None)
+                w.deleteLater()
+            else:
+                del it
+
+        segs = getattr(self, "_crumb_segs", [])
+        if not segs:
+            lay.addStretch(1)
+            return
+
+        fm = QFontMetrics(fnt(11))
+        avail = max(200, self.crumb_bar.width() - 4)
+        up_w = 0
+        if self.scope:
+            up_w = fm.horizontalAdvance(t("crumb.up")) + 20
+        budget = avail - up_w - 10
+
+        # 从「根 + 最后一层」开始，由后往前逐层加入，直到放不下为止。
+        # （之前写成 min(show)+1，会优先补最浅的一层，出现 root > 七 > 八 这种跳级）
+        n = len(segs)
+        show = [0] if n == 1 else [0, n - 1]
+
+        def cost(idx_list):
+            total = sum(min(fm.horizontalAdvance(segs[i][1]) + 22, 190)
+                        for i in idx_list)
+            total += 12 * (len(idx_list) - 1)          # 分隔符
+            if len(idx_list) < n:
+                total += 26                            # 「…」占位
+            return total
+
+        nxt = n - 2
+        while nxt > 0:
+            cand = sorted(show + [nxt])
+            if cost(cand) > budget:
+                break
+            show = cand
+            nxt -= 1
+
+        hidden = len(show) < n
+
+        def add_sep(text="›"):
+            sep = QLabel(text)
+            sep.setFont(fnt(11))
+            # 「…」两侧留点空，避免和左边被省略的路径里的 "..." 挨在一起像两个点
+            pad = "6px" if text != "›" else "1px"
+            sep.setStyleSheet(f"color:{FAINT};padding:0 {pad};")
+            lay.addWidget(sep)
+
+        first = True
+        prev = None
+        for i in show:
+            if not first:
+                add_sep("…" if (hidden and prev is not None
+                                and i > prev + 1) else "›")
+            first = False
+            prev = i
+            rel, label = segs[i]
+            last = i == n - 1
+            cap = 190
+            text = fm.elidedText(label, Qt.TextElideMode.ElideMiddle, cap)
+            b = QPushButton(text)
+            b.setToolTip(label)
             b.setCursor(Qt.CursorShape.PointingHandCursor)
             b.setFont(fnt(11, QFont.Weight.DemiBold if last else QFont.Weight.Normal))
             b.setFixedHeight(22)
+            b.setMaximumWidth(cap + 20)
             b.setStyleSheet(
                 "QPushButton{border:none;background:transparent;padding:0 4px;"
                 f"color:{TEXT if last else ACCENT};border-radius:5px;}}"
@@ -546,7 +646,7 @@ class Window(QWidget):
             b.clicked.connect(lambda _c=False, r=rel: self._go_scope(r))
             lay.addWidget(b)
 
-        # 「根目录」按钮 —— 一键回到最顶层（也能把文件直接放根下）
+        lay.addStretch(1)
         if self.scope:
             up = QPushButton(t("crumb.up"))
             up.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -557,10 +657,7 @@ class Window(QWidget):
                 f"color:{SUBTLE};border-radius:5px;}}"
                 "QPushButton:hover{background:#eef3ff;color:#2f6fed;}")
             up.clicked.connect(lambda: self._go_scope(None))
-            lay.addStretch(1)
             lay.addWidget(up)
-        else:
-            lay.addStretch(1)
 
     def _go_scope(self, rel):
         self.scope = rel
@@ -598,8 +695,7 @@ class Window(QWidget):
                     self.view.setCurrentIndex(self.model.index(r))
                     self.view.scrollTo(self.model.index(r))
                     break
-            self.tag_guess.setText(t("tag.guessed", hit=hit))
-            self.tag_guess.show()
+            self._set_guess(hit)
             self._update_footer()
             return
 
@@ -637,14 +733,48 @@ class Window(QWidget):
         self.tag_count.setText(t("count.files", n=n, size=core.human_size(size)) if n else t("count.pick"))
         e = self._current()
         if not e:
-            self.target.setText(t("target.none"))
+            self._set_target(t("target.none"))
             self.btn_go.setEnabled(False)
             return
         if e.get("is_root"):
-            self.target.setText("→  " + e["abs"] + t("target.root_note"))
+            self._set_target("→  " + e["abs"], t("target.root_note"))
         else:
-            self.target.setText("→  " + e["abs"])
+            self._set_target("→  " + e["abs"])
         self.btn_go.setEnabled(bool(self.files))
+
+    def _set_target(self, text, note=""):
+        """存下完整路径，按当前可用宽度做中间省略（不撑大窗口）。
+
+        note 是路径之外的补充说明（比如「直接放进根目录」）。它必须是独立字段，
+        否则会被 ElideMiddle 连同路径一起从中间截断，显示成
+        `...\\Temp\\...（直接放进根目录）` 这种黏连的样子。
+        """
+        self._target_full = text
+        self._target_note = note
+        self._elide_target()
+        QTimer.singleShot(0, self._elide_target)
+
+    def _elide_target(self):
+        fm = QFontMetrics(self.target.font())
+        width = max(80, self.target.width() - 2)
+        note = getattr(self, "_target_note", "")
+        note_w = fm.horizontalAdvance(note) if note else 0
+
+        # 有说明且放得下：路径单独省略，说明原样保留
+        if note and width > note_w + 60:
+            path = fm.elidedText(self._target_full,
+                                 Qt.TextElideMode.ElideMiddle,
+                                 int(width - note_w))
+            self.target.setText(path + note)
+        else:
+            self.target.setText(fm.elidedText(
+                self._target_full, Qt.TextElideMode.ElideMiddle, int(width)))
+
+    def resizeEvent(self, evt):  # noqa: N802
+        super().resizeEvent(evt)
+        self._elide_target()
+        if hasattr(self, "_crumb_segs"):
+            self._render_crumbs()
 
     # ------------------------------------------------------------ 动作
     def _move_to(self, target):
