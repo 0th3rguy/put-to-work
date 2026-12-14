@@ -11,14 +11,14 @@ folder by typing two or three characters, and it remembers what you use.
 大多数整理工具按“扩展名 / 日期”分类，对你那种“按项目编号、按事由”建的目录毫无用处。
 这个工具不做规则匹配 —— 它让你用两三个字选中目录，并记住你的习惯。
 
-> **中文完整说明见 [`README.zh-CN.md`](README.zh-CN.md)**
+> **中文完整说明见 [README.zh-CN.md](README.zh-CN.md)**
 > **Full English guide: [`README.en.md`](README.en.md)**
 
 ---
 
 ## What it looks like / 长什么样
 
-![screenshot](assets/app.png)
+![screenshot](assets/screenshot-en.png)
 
 ---
 

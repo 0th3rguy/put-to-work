@@ -14,7 +14,7 @@ the folder by typing two or three characters, and it remembers what you use.
 
 ## Screenshot
 
-![screenshot](assets/app.png)
+![screenshot](assets/screenshot-en.png)
 
 ---
 

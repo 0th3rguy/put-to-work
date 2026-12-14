@@ -12,7 +12,7 @@
 
 ## 界面
 
-![screenshot](assets/app.png)
+![screenshot](assets/screenshot-zh.png)
 
 ---
 
