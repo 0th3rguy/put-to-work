@@ -111,11 +111,15 @@ def install(verbose=True):
         "Icon": str(ICON_APP),
         "MultiSelectModel": "Player",
     })
-    # 带 %1：菜单只知道当前这一个文件。多选时 Windows 会按
+    # 带 "%1"：菜单只知道当前这一个文件。多选时 Windows 会按
     # MultiSelectModel=Player 为每个文件各启动一次命令 —— 这不是 bug，
     # 程序内部做单实例，把后续进程的路径通过本地管道并进同一个窗口。
+    #
+    # **%1 必须带引号**：Windows 不会替我们加引号，路径里有空格
+    # （比如 2026.5.28 2026年度…工作目标考核）时会被拆成两个参数，
+    # 程序收到一个不存在的路径，报「没有匹配目录 / 文件不存在」。
     _mk(H, KEY + r"\command", {"": " ".join(
-        [_q(_pyw()), _q(str(APP)), "%1"])})
+        [_q(_pyw()), _q(str(APP)), '"%1"'])})
 
     _notify()
     if verbose:
@@ -159,6 +163,10 @@ def check():
         with winreg.OpenKey(H, KEY + r"\command") as k:
             cmd, _ = winreg.QueryValueEx(k, "")
             print("    command =", cmd)
+            # %1 必须被引号包住，否则带空格的路径会被拆成两个参数
+            if "%1" in cmd and '"%1"' not in cmd and "'%1'" not in cmd:
+                print("    ** WARNING: %1 没有引号 —— 路径含空格时会失败。"
+                      "重新跑 python install_menu.py")
     except FileNotFoundError:
         print(t("cli.menu.cmd_missing"))
 

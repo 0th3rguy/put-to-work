@@ -133,6 +133,32 @@ def main():
         check("中英文案不同且都非空", zh and en and zh != en, f"{zh!r} / {en!r}")
         i18n.set_lang("zh")
 
+        # 9. 带空格的文件夹（曾经踩过的坑：注册表 %1 没引号 → 路径被拆）
+        sp_root = tmp / "带 空格 的目录"
+        sp_root.mkdir()
+        sp_src = sp_root / "2026.5.28 2026年度考核 考核细则"
+        sp_src.mkdir()
+        (sp_src / "细则.xls").write_text("x", encoding="utf-8")
+        sp_dst = tmp / "目标 目录"
+        sp_dst.mkdir()
+        res = core.do_move([str(sp_src)], sp_dst)
+        moved = sp_dst / sp_src.name
+        check("带空格的文件夹能整体移走",
+              res[0][2] and moved.is_dir()
+              and (moved / "细则.xls").exists()
+              and not sp_src.exists(), str(res))
+
+        # 10. 注册表命令里 %1 必须带引号（引号缺失 = 空格路径必炸）
+        try:
+            import winreg
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER,
+                                r"Software\Classes\AllFilesystemObjects"
+                                r"\shell\PutToWork\command") as k:
+                cmd, _ = winreg.QueryValueEx(k, "")
+            check("注册表 %1 带引号", '"%1"' in cmd or "'%1'" in cmd, cmd)
+        except FileNotFoundError:
+            print("（跳过：菜单未安装）")
+
     finally:
         if real_log:
             core.LOG.write_text(real_log, encoding="utf-8")
