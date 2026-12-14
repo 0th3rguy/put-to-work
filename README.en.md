@@ -106,7 +106,7 @@ python settings.pyw
 
 | Setting | Meaning |
 |---|---|
-| **Language / 语言** | `中文` / `English` / follow system. Applies immediately and is remembered. |
+| **Language** | `中文` / `English` / **follow system**. "Follow system" uses the **first entry of your Windows preferred-language list** (Settings → Time & language → Language). It deliberately ignores the ANSI code page, so an English display language with a China region still gets English. Applies immediately and is remembered. |
 | **Working folder root** | Any folder. Defaults to `%USERPROFILE%\Work`. |
 | **Show on first screen** | How many favourite folders to list when the search box is empty. |
 | **Click a favourite folder to move immediately** | Off by default — the window pre-selects the folder instead, so you can confirm with Enter. |

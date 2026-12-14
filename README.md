@@ -102,7 +102,7 @@ python settings.pyw
 
 | Setting | Meaning |
 |---|---|
-| **Language** | `中文` / `English` / follow system. Applies to the UI *and* the right-click menu. |
+| **Language** | `中文` / `English` / **follow system** — uses the first entry of your Windows preferred-language list, not the region/code page. Applies to the UI *and* the right-click menu. |
 | **Working folder root** | Any folder you like |
 | **Show on first screen** | How many favourite folders to list when the search box is empty |
 | **Click a favourite folder to move immediately** | Off by default (safer — pre-selects instead of moving) |

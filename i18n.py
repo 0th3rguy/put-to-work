@@ -211,26 +211,55 @@ STRINGS = {
 }
 
 
-def system_lang():
-    """猜系统语言，返回 "zh" 或 "en"。
+def _preferred_ui_languages():
+    """读 Windows 的「首选语言」列表，第一项就是界面该用的语言。
 
-    判断顺序（任一命中即中文）：
-      1. Windows 显示语言是中文（简体 0x0804 / 繁体 0x0404 / 0x0C04）
-      2. ANSI 代码页是 936(GBK) 或 950(Big5) —— 也就是区域设置在中国
-      3. locale 以 zh 开头
-
-    第 2 条存在的理由：这台机器 Windows 显示语言装了英文(en-US)，
-    但区域/代码页是 cp936，目录名全中文。只看 UI 语言会误判成英文。
+    GetUserPreferredUILanguages 返回形如 ['en-US', 'zh-CN'] 的列表，
+    顺序就是用户在设置里排的优先级。
     """
     try:
         import ctypes
+        k = ctypes.windll.kernel32
+        MUI_LANGUAGE_NAME = 0x8
+        count = ctypes.c_ulong(0)
+        k.GetUserPreferredUILanguages(
+            MUI_LANGUAGE_NAME, ctypes.byref(count), None,
+            ctypes.byref(ctypes.c_ulong(0)))
+        if count.value <= 0:
+            return []
+        size = ctypes.c_ulong(count.value * 85 + 16)
+        buf = ctypes.create_unicode_buffer(size.value)
+        if not k.GetUserPreferredUILanguages(
+                MUI_LANGUAGE_NAME, ctypes.byref(count), buf,
+                ctypes.byref(size)):
+            return []
+        raw = buf[:size.value]
+        return [x for x in raw.split("\x00") if x]
+    except Exception:
+        return []
+
+
+def system_lang():
+    """跟随系统首选语言，返回 "zh" 或 "en"。
+
+    只看 Windows「首选语言」列表的第一项（设置 → 时间和语言 → 语言）。
+    中文（zh-CN / zh-TW / zh-Hans / zh-Hant …）给中文界面，
+    其余一律给英文界面。
+
+    刻意 **不** 参考 ANSI 代码页或系统区域：
+    很多人 Windows 显示语言是英文、区域还是中国（cp936），
+    这时用户选「跟随系统」就是要英文 —— 按代码页猜会违背这个选择。
+    """
+    langs = _preferred_ui_languages()
+    if langs:
+        primary = langs[0].lower().replace("_", "-")
+        return "zh" if primary.startswith("zh") else "en"
+
+    # 拿不到首选语言列表时的退路：用默认 UI 语言
+    try:
+        import ctypes
         langid = ctypes.windll.kernel32.GetUserDefaultUILanguage()
-        primary = langid & 0x3FF
-        if primary == 0x04:                 # LANG_CHINESE
-            return "zh"
-        cp = ctypes.windll.kernel32.GetACP()
-        if cp in (936, 950, 54936):         # GBK / Big5 / GB18030
-            return "zh"
+        return "zh" if (langid & 0x3FF) == 0x04 else "en"
     except Exception:
         pass
     try:
