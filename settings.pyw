@@ -53,12 +53,16 @@ class Settings(QWidget):
 
     # ---------------------------------------------------------- 布局
     def _build(self):
-        outer = QVBoxLayout(self)
-        outer.setContentsMargins(self.M, self.M, self.M, self.M)
+        """把整块内容装进一个自持的容器，方便切换语言时整体换掉。"""
+        self._outer = QVBoxLayout(self)
+        self._outer.setContentsMargins(self.M, self.M, self.M, self.M)
+        self._fill()
 
+    def _fill(self):
+        self._outer.setContentsMargins(self.M, self.M, self.M, self.M)
         card = QWidget()
         card.setStyleSheet("background:transparent;")
-        outer.addWidget(card)
+        self._outer.addWidget(card)
 
         v = QVBoxLayout(card)
         v.setContentsMargins(0, 0, 0, 0)
@@ -284,13 +288,28 @@ class Settings(QWidget):
         super().mouseReleaseEvent(evt)
 
     def _on_lang_changed(self, _i):
-        """切换语言立即生效 —— 存盘并提示重开设置面板看效果。"""
+        """切换语言：存盘 + 立刻重建面板，让界面当场变过来。"""
         code = self.cb_lang.currentData()
-        self.cfg["lang"] = code
+        self.cfg = self._collect()
         core.save_config(self.cfg)
         i18n.set_lang(i18n.resolve(code))
+        pos = self.pos()
+        self._rebuild()
+        self.move(pos)
         self.status.setText(t("set.saved"))
         self.status.setStyleSheet("color:#12915a;")
+
+    def _rebuild(self):
+        """切语言：只清掉外层里那个 card，重新填一遍，不动外层 layout 本身。"""
+        while self._outer.count():
+            it = self._outer.takeAt(0)
+            w = it.widget()
+            if w:
+                w.setParent(None)
+                w.deleteLater()
+        self.setWindowTitle(t("set.title") + " — " + t("app.name"))
+        self._fill()
+        self.update()
 
     def _browse(self):
         d = QFileDialog.getExistingDirectory(
