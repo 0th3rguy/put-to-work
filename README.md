@@ -1,61 +1,54 @@
-﻿# Put to Work / 放入工作目录
+# 放入工作目录
 
-**A Windows right-click tool that files a document into the right project folder in about two seconds.**
-**Windows 右键小工具：选中文件 → 右键 → 打两个词 → 回车，文件就进了该去的项目目录。**
+**选中文件 → 右键 → 打两个词 → 回车，文件就进了该去的项目目录。**
 
-Most "file organizer" tools sort by extension or date. That is useless if you
-keep files by project, like `D:\Work\2026-fujian-cases\` next to
-`D:\Work\budget\`. This one doesn't guess from rules — it lets you pick the
-folder by typing two or three characters, and it remembers what you use.
+给「按项目 / 按事由」建目录的人写的。市面上那些按扩展名、按日期自动分类的工具，
+在你这种 `D:\Work\2026年专项\` 和 `D:\Work\预算\` 并排的目录结构上，几乎一定会分错。
+这个工具不做规则匹配 —— 它让你用两三个字选中目录，并记住你常用的那几个。
 
-大多数整理工具按“扩展名 / 日期”分类，对你那种“按项目编号、按事由”建的目录毫无用处。
-这个工具不做规则匹配 —— 它让你用两三个字选中目录，并记住你的习惯。
-
-> **中文完整说明见 [README.zh-CN.md](README.zh-CN.md)**
-> **Full English guide: [`README.en.md`](README.en.md)**
+> English: [`README.en.md`](README.en.md)
 
 ---
 
-## What it looks like / 长什么样
+## 界面
 
-![screenshot](assets/screenshot-en.png)
+![screenshot](assets/screenshot-zh.png)
 
 ---
 
-## Features / 功能
+## 功能
 
 | | |
 |---|---|
-| **Right-click entry** | On both files and folders (`AllFilesystemObjects\shell`, not just `*\shell`). / 文件和文件夹上都有。 |
-| **Chinese + pinyin search** | `csy` / `cánsǔn` / `残损` all find `Budget\2027`. / 拼音首字母、全拼、中文都能搜。 |
-| **Fuzzy auto-guess** | Reads the filename and pre-selects the likely folder. / 按文件名先猜一个目标。 |
-| **Drill down with the mouse** | Click a row = move here. Click the `›` at the right = go deeper. / 点行身移入，点行尾 `›` 进下一层。 |
-| **Move into the root itself** | A pinned first row puts files straight into the working folder, no subfolder. / 首行「放到根目录」。 |
-| **One-click undo** | Every move is logged; undo restores exactly, never overwrites. / 每次移动都有流水，可一键撤回，绝不覆盖同名文件。 |
-| **Bilingual UI, switchable** | 中文 / English / follow system — menu text changes too. / 中英双语可设，右键菜单文字也跟着变。 |
-| **Custom root** | Point it at any folder — not hard-coded. / 工作目录根可任意指定。 |
-| **Single instance** | Multi-select does not spawn five windows. / 多选不会蹦出好几个窗口。 |
-| **Local only** | No network, no background service, no telemetry. / 全本地，无网络，无后台常驻。 |
+| **右键一级菜单** | 文件和文件夹上都有（用 `AllFilesystemObjects\shell`，不只是 `*\shell`） |
+| **中文 + 拼音搜索** | `ys` / `yùsuàn` / `预算` 都能找到 `预算` |
+| **模糊猜目录** | 读文件名，自动预选最可能的目录，猜对直接回车 |
+| **鼠标分层浏览** | 点行身＝移入，点行尾 `›`＝进下一层 |
+| **直接放进根目录** | 固定首行「放到根目录（本层）」，不进任何子文件夹 |
+| **一键撤销** | 每次移动都有流水，可精确撤回，同名文件绝不覆盖 |
+| **中英双语** | 中文 / English / 跟随系统，设置里随时切 |
+| **工作目录可指定** | 不写死在代码里 |
+| **单实例** | 多选不会蹦出五个一样的窗口 |
+| **纯本地** | 无网络、无后台常驻、无遥测 |
 
 ---
 
-## Install / 安装
+## 安装
 
-Requires **Windows 10/11** + **Python 3.9+**. / 需要 Windows 10/11 + Python 3.9 以上。
+需要 **Windows 10/11** + **Python 3.9 以上**。
 
 ```powershell
-git clone https://github.com/<your-name>/put-to-work.git
+git clone https://github.com/0th3rguy/put-to-work.git
 cd put-to-work
 pip install -r requirements.txt
-python install_menu.py          # registers the right-click entry (HKCU only)
+python install_menu.py          # 注册右键菜单（只写 HKCU）
 ```
 
-Then right-click any file → **Put to Work**. The menu text follows your UI language.
+然后选中任意文件 → 右键 → **放入工作目录**（菜单文字跟随界面语言，英文界面下显示 Put to Work）。
 
-No admin rights needed — everything is written to `HKCU` only.
-不需要管理员权限，只写 `HKCU`。
+不需要管理员权限，所有注册表写入都在 `HKCU`。
 
-Uninstall the menu: / 卸载右键菜单：
+卸载右键菜单：
 
 ```powershell
 python install_menu.py --remove
@@ -63,86 +56,107 @@ python install_menu.py --remove
 
 ---
 
-## Usage / 用法
+## 用法
 
-1. Select files or folders in Explorer (multi-select works).
-2. Right-click → **Put to Work**.
-3. Type two or three characters → **Enter**.
+1. 资源管理器里选中文件或文件夹（可多选）
+2. 右键 → **放入工作目录**
+3. 打两三个字 → **回车**
 
-In the list, each row has **two click zones**:
+列表每一行有**两个点击区**：
 
 ```
 ┌──────────────────────────────────────────────┐
-│ 📁 Budget 2027                    3×    › │
+│ 📁 预算                           3 次  › │
 │    D:\Work                                │
 └──────────────────────────────────────────────┘
-   ↑ click anywhere = move here   ↑ click = go deeper
+     ↑ 点任意位置＝移入这里      ↑ 点这里＝进下一层
 ```
 
-| Action | How |
+| 想做的事 | 怎么操作 |
 |---|---|
-| Move into this folder | Click the row body |
-| Go into subfolders | Click the `›` at the right end |
-| Go back up | Click any segment in the breadcrumb `D:\Work › Budget` |
-| Move into the root itself | Click the pinned first row `Move into D:\Work (root)` |
-| Open the folder without moving | Select it, press `Ctrl+Enter` or click **Open** |
-| Undo the last move | Top-right **Undo** |
+| 移入这个目录 | 点行的任意位置（`›` 以外） |
+| 进下一层看子目录 | 点行尾的 `›` |
+| 回上一层 | 点搜索框下方路径 `D:\Work › 预算`，点哪段回哪段 |
+| 直接放进根目录 | 点固定首行「放到根目录（本层）」 |
+| 只看不动 | 选中后按 `Ctrl+Enter` 或点「打开」 |
+| 撤销上一次 | 右上角「撤销上一次」 |
 
-Keyboard: `↑↓` select · `Enter` move · `Ctrl+Enter` open · `Ctrl+N` new folder · `Esc` cancel.
+键盘：`↑↓` 选择 · `Enter` 移入 · `Ctrl+Enter` 打开 · `Ctrl+N` 新建目录 · `Esc` 取消。
+
+> 只有**行尾有 `›`** 的目录才代表下面还有子目录。没有 `›` 的是最末一层，点整行直接移入。
 
 ---
 
-## Configuration / 配置
+## 配置
 
-Click **Settings** in the app, or run:
+点界面里的 **设置**，或运行：
 
 ```powershell
 python settings.pyw
 ```
 
-| Setting | Meaning |
+| 设置项 | 说明 |
 |---|---|
-| **Language** | `中文` / `English` / **follow system** — uses the first entry of your Windows preferred-language list, not the region/code page. Applies to the UI *and* the right-click menu. |
-| **Working folder root** | Any folder you like |
-| **Show on first screen** | How many favourite folders to list when the search box is empty |
-| **Click a favourite folder to move immediately** | Off by default (safer — pre-selects instead of moving) |
+| **界面语言** | `中文` / `English` / **跟随系统**。切换后界面和右键菜单文字都立即变，并记住 |
+| **工作目录根** | 任意目录，默认 `%USERPROFILE%\Work` |
+| **首屏列出常用目录** | 搜索框为空时显示几个最常用的 |
+| **点常用目录直接移入** | 默认关闭（更安全：只预选，再按回车确认） |
 
-Settings live in `config.json` next to the scripts.
+配置存在脚本旁边的 `config.json`，`lang` 默认 `auto`。
+
+> **「跟随系统」到底跟什么**：跟 Windows **首选语言列表的第一项**（设置 → 时间和语言 → 语言），
+> 第一项是中文就给中文界面，其余一律给英文界面。
+> **刻意不看** 区域格式和 ANSI 代码页 —— 显示语言是英文、区域还是中国（cp936）时，
+> 「跟随系统」就该给英文，按代码页猜会违背这个选择。
 
 ---
 
-## CLI / 命令行
+## 命令行
 
 ```powershell
-python undo.py --last      # undo the most recent operation
-python undo.py             # list the last 15, pick one
-python undo.py --list      # list only
+python undo.py --last      # 撤销最近一次
+python undo.py             # 列出最近 15 次，选编号撤销
+python undo.py --list      # 只看列表
 
-python map.py              # write a Markdown map of every top-level folder
-python install_menu.py --check   # did the registry entry land?
-python install_menu.py --test    # does the shell actually show it?
-python selftest.py               # 17 assertions, runs in a temp dir
+python map.py              # 生成 Markdown 目录地图
+python install_menu.py --check   # 注册表项在不在
+python install_menu.py --test    # 菜单里是否真的出现（Shell COM 验证）
+python selftest.py               # 19 项自测，全在临时目录里跑
 ```
 
 ---
 
-## How it works / 实现要点
+## 实现要点
 
-- Index is rebuilt on every launch (3 levels, ~1900 folders, **0.4 s**) — so a
-  folder you just created is always findable. No stale cache files.
-- Pinyin is computed on the fly with `pypinyin`; nothing is pre-generated.
-- Scoring: exact > prefix > pinyin-initial prefix > full-pinyin prefix >
-  substring > subsequence, then nudged by usage count and depth.
-- Auto-guess looks at **CJK characters only**, strips date fragments
-  (`2026年11月`), and filters a stop-word list (`文件/报告/台账/汇总/个人/部门…`)
-  so `某某情况报告.docx` doesn't get dragged into a folder literally named
-  `某某情况报告`.
-- Right-click entry is a **single item**, on purpose — see
-  [`README.en.md`](README.en.md#why-a-single-menu-item-and-not-a-cascading-submenu)
-  for the three cascading approaches that all failed on Windows 10 26300.
+- **每次启动重建索引**（3 层、约 1900 个目录、**0.4 秒**），所以刚新建的目录立刻能搜到，不会出现缓存过期。
+- 拼音用 `pypinyin` 现算，不预生成缓存文件。
+- 搜索打分：完全匹配 > 前缀 > 拼音首字母前缀 > 全拼前缀 > 包含 > 子序列，再按使用次数和层级微调。
+- 猜目录**只看汉字**，先剥日期串（`2026年11月`），再过一遍停用词表（`文件/报告/台账/汇总/个人/部门…`）——
+  否则 `某某情况报告.docx` 会被拖进某个真叫「某某情况报告」的深层目录。
+- 右键是**单个菜单项**，不是级联子菜单 —— 三种级联写法在 Win10 26300 上全部失败，
+  详见 [README.en.md 的「Why a single menu item」一节](README.en.md#why-a-single-menu-item-and-not-a-cascading-submenu)。
+- 移动用 `shutil.move`，同盘是 rename（瞬间完成），跨盘自动退化为复制+删除。
+- 右键菜单命令里的 `%1` **必须带引号** —— Windows 不会替我们加，带空格的路径会被拆成两个参数。
 
 ---
 
-## License
+## 常见问题
 
-MIT — see [LICENSE](LICENSE).
+**Q: 右键菜单里看不到？**
+先跑 `python install_menu.py --test`。显示「已在右键菜单中找到」说明注册表没问题，是资源管理器没刷新 ——
+注销重登或重启 explorer.exe。若显示「没有找到」，看 `install_menu.py --check` 里的 command 是否指向了存在的 `pythonw.exe`。
+
+**Q: 装到别的 Python 上？**
+设环境变量 `PUT_TO_WORK_PY=C:\your\python\pythonw.exe`，再跑 `python install_menu.py`。
+
+**Q: 为什么不用 `*\shell`？**
+`*\shell` 只对文件生效，**文件夹上不会出现这一项**。要用 `AllFilesystemObjects\shell`。
+
+**Q: 文件名带空格，移入报错？**
+已修复：注册表命令里的 `%1` 现在带引号。若还报错，重跑一次 `python install_menu.py`。
+
+---
+
+## 许可
+
+MIT，见 [LICENSE](LICENSE)。
